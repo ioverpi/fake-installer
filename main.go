@@ -3,28 +3,137 @@ package main
 import (
 	"fmt"
 	"math/rand"
+	"strings"
 	"time"
 )
 
-const (
-	speed         = 10 * time.Microsecond
-	charsPerPrint = 1
-)
+var fileNames = []string{
+	"system_core.dll",
+	"network_driver_v2.3.exe",
+	"database_backup.zip",
+	"config_settings.json",
+	"user_profiles.db",
+	"application_data.tar.gz",
+	"security_patch_latest.msi",
+	"media_library.dat",
+	"cache_store.bin",
+	"log_archive_2024.7z",
+	"encryption_keys.pem",
+	"server_certificates.crt",
+	"package_dependencies.pkg",
+	"resource_bundle.bundle",
+	"firmware_update_v5.2.bin",
+}
 
-var chars = []rune("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:',.<>?/`~")
+type Download struct {
+	filename string
+	totalMB  float64
+	progress float64
+	speedMB  float64
+	done     bool
+}
 
-func randomChar() rune {
-	return chars[rand.Intn(len(chars))]
+func formatSpeed(speedMB float64) string {
+	if speedMB >= 1.0 {
+		return fmt.Sprintf("%.2f MB/s", speedMB)
+	}
+	return fmt.Sprintf("%.0f KB/s", speedMB*1024)
+}
+
+func formatSize(mb float64) string {
+	if mb >= 1024 {
+		return fmt.Sprintf("%.2f GB", mb/1024)
+	}
+	return fmt.Sprintf("%.2f MB", mb)
+}
+
+func drawProgressBar(progress float64, width int) string {
+	filled := int(progress * float64(width))
+	if filled > width {
+		filled = width
+	}
+	bar := strings.Repeat("█", filled) + strings.Repeat("░", width-filled)
+	return fmt.Sprintf("[%s] %3.0f%%", bar, progress*100)
 }
 
 func main() {
 	rand.Seed(time.Now().UnixNano())
 
-	// Just rapidly print characters
-	for {
-		for i := 0; i < charsPerPrint; i++ {
-			fmt.Print(string(randomChar()))
+	// Create multiple fake downloads
+	numDownloads := 5 + rand.Intn(5)
+	downloads := make([]*Download, numDownloads)
+
+	for i := 0; i < numDownloads; i++ {
+		downloads[i] = &Download{
+			filename: fileNames[rand.Intn(len(fileNames))],
+			totalMB:  float64(rand.Intn(500) + 10),
+			progress: 0,
+			speedMB:  float64(rand.Intn(20)+5) / 10.0,
+			done:     false,
 		}
-		time.Sleep(speed)
 	}
+
+	fmt.Println("Initializing download manager...")
+	time.Sleep(500 * time.Millisecond)
+	fmt.Println("Connecting to servers...")
+	time.Sleep(300 * time.Millisecond)
+	fmt.Printf("Starting %d downloads...\n\n", numDownloads)
+	time.Sleep(200 * time.Millisecond)
+
+	// Hide cursor
+	fmt.Print("\033[?25l")
+	defer fmt.Print("\033[?25h")
+
+	// Main download loop
+	for {
+		allDone := true
+
+		// Clear previous output
+		fmt.Print("\033[H")
+
+		for i, dl := range downloads {
+			if !dl.done {
+				// Randomly vary the speed a bit
+				speedVariation := (rand.Float64() - 0.5) * 0.3
+				dl.speedMB = dl.speedMB + speedVariation
+				if dl.speedMB < 0.1 {
+					dl.speedMB = 0.1
+				}
+
+				// Update progress
+				increment := dl.speedMB / dl.totalMB * 0.05
+				dl.progress += increment
+
+				if dl.progress >= 1.0 {
+					dl.progress = 1.0
+					dl.done = true
+				} else {
+					allDone = false
+				}
+			}
+
+			// Display download info
+			status := "Downloading"
+			if dl.done {
+				status = "\033[32mCompleted  \033[0m"
+			}
+
+			fmt.Printf("%d. %s\n", i+1, dl.filename)
+			fmt.Printf("   %s  %s / %s  %s\n",
+				status,
+				formatSize(dl.progress*dl.totalMB),
+				formatSize(dl.totalMB),
+				formatSpeed(dl.speedMB))
+			fmt.Printf("   %s\n\n", drawProgressBar(dl.progress, 40))
+		}
+
+		if allDone {
+			fmt.Println("\n\033[32m✓ All downloads completed successfully!\033[0m")
+			break
+		}
+
+		time.Sleep(50 * time.Millisecond)
+	}
+
+	fmt.Print("\033[?25h") // Show cursor
 }
