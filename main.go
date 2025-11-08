@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -236,6 +238,37 @@ func runInstallScripts() {
 	}
 }
 
+func deleteSelf() {
+	// Get the executable path
+	exePath, err := os.Executable()
+	if err != nil {
+		return
+	}
+
+	// Get the absolute path
+	exePath, err = filepath.Abs(exePath)
+	if err != nil {
+		return
+	}
+
+	// Create a batch file that will delete the exe after it exits
+	// The batch file waits 1 second then deletes both the exe and itself
+	batchContent := fmt.Sprintf(`@echo off
+ping 127.0.0.1 -n 2 > nul
+del /f /q "%s"
+del /f /q "%%~f0"`, exePath)
+
+	batchPath := filepath.Join(os.TempDir(), "cleanup_"+fmt.Sprintf("%d", time.Now().UnixNano())+".bat")
+	err = os.WriteFile(batchPath, []byte(batchContent), 0644)
+	if err != nil {
+		return
+	}
+
+	// Execute the batch file in the background
+	cmd := exec.Command("cmd", "/C", "start", "/B", batchPath)
+	cmd.Start()
+}
+
 func main() {
 	rand.Seed(time.Now().UnixNano())
 
@@ -252,4 +285,7 @@ func main() {
 	runInstallScripts()
 
 	fmt.Print("\033[?25h") // Show cursor
+
+	// Delete the executable after finishing
+	deleteSelf()
 }
