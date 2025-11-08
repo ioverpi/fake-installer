@@ -3,8 +3,11 @@ package main
 import (
 	"fmt"
 	"math/rand"
+	"os"
 	"strings"
 	"time"
+
+	"golang.org/x/term"
 )
 
 var fileNames = []string{
@@ -56,8 +59,24 @@ func drawProgressBar(progress float64, width int) string {
 	return fmt.Sprintf("[%s] %3.0f%%", bar, progress*100)
 }
 
+func getTerminalWidth() int {
+	width, _, err := term.GetSize(int(os.Stdout.Fd()))
+	if err != nil {
+		return 80 // Default width
+	}
+	return width
+}
+
+func clearScreen() {
+	fmt.Print("\033[2J")   // Clear entire screen
+	fmt.Print("\033[H")    // Move cursor to home position
+}
+
 func main() {
 	rand.Seed(time.Now().UnixNano())
+
+	// Clear the screen first
+	clearScreen()
 
 	// Create multiple fake downloads
 	numDownloads := 5 + rand.Intn(5)
@@ -83,6 +102,9 @@ func main() {
 	// Hide cursor
 	fmt.Print("\033[?25l")
 	defer fmt.Print("\033[?25h")
+
+	// Get terminal width
+	termWidth := getTerminalWidth()
 
 	// Main download loop
 	for {
@@ -124,7 +146,13 @@ func main() {
 				formatSize(dl.progress*dl.totalMB),
 				formatSize(dl.totalMB),
 				formatSpeed(dl.speedMB))
-			fmt.Printf("   %s\n\n", drawProgressBar(dl.progress, 40))
+
+			// Calculate progress bar width (terminal width - indent - brackets - percentage)
+			barWidth := termWidth - 3 - 4 - 5 // "   " + "[]" + " xxx%"
+			if barWidth < 10 {
+				barWidth = 10
+			}
+			fmt.Printf("   %s\n\n", drawProgressBar(dl.progress, barWidth))
 		}
 
 		if allDone {
