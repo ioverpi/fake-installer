@@ -161,6 +161,81 @@ func runDownloadSession(sessionNum int) {
 	}
 }
 
+func runInstallScripts() {
+	clearScreen()
+
+	installSteps := []struct {
+		message string
+		delay   time.Duration
+	}{
+		{"=== Starting Installation Process ===\n", 200 * time.Millisecond},
+		{"", 100 * time.Millisecond},
+		{"[INFO] Extracting packages...", 150 * time.Millisecond},
+		{"[INFO] Verifying integrity checksums...", 120 * time.Millisecond},
+		{"[OK] All packages verified successfully", 100 * time.Millisecond},
+		{"", 50 * time.Millisecond},
+		{"[INFO] Running pre-install scripts...", 200 * time.Millisecond},
+		{"[EXEC] /usr/local/bin/pre_install.sh", 100 * time.Millisecond},
+		{"[INFO] Creating directory structure...", 150 * time.Millisecond},
+		{"[INFO] /opt/application/bin", 80 * time.Millisecond},
+		{"[INFO] /opt/application/lib", 80 * time.Millisecond},
+		{"[INFO] /opt/application/config", 80 * time.Millisecond},
+		{"[INFO] /var/log/application", 80 * time.Millisecond},
+		{"[OK] Directories created", 100 * time.Millisecond},
+		{"", 50 * time.Millisecond},
+		{"[INFO] Installing core components...", 180 * time.Millisecond},
+		{"[INSTALL] system_core.dll -> /opt/application/bin/", 100 * time.Millisecond},
+		{"[INSTALL] network_driver_v2.3.exe -> /opt/application/bin/", 100 * time.Millisecond},
+		{"[INSTALL] database_backup.zip -> /opt/application/lib/", 100 * time.Millisecond},
+		{"[INSTALL] config_settings.json -> /opt/application/config/", 100 * time.Millisecond},
+		{"[OK] Core components installed", 120 * time.Millisecond},
+		{"", 50 * time.Millisecond},
+		{"[INFO] Configuring system services...", 200 * time.Millisecond},
+		{"[CONFIG] Setting up database connections...", 150 * time.Millisecond},
+		{"[CONFIG] Initializing network protocols...", 140 * time.Millisecond},
+		{"[CONFIG] Applying security policies...", 160 * time.Millisecond},
+		{"[CONFIG] Registering system hooks...", 130 * time.Millisecond},
+		{"[OK] Services configured", 100 * time.Millisecond},
+		{"", 50 * time.Millisecond},
+		{"[INFO] Setting permissions...", 120 * time.Millisecond},
+		{"[CHMOD] 755 /opt/application/bin/*", 90 * time.Millisecond},
+		{"[CHMOD] 644 /opt/application/config/*", 90 * time.Millisecond},
+		{"[CHOWN] application:application /opt/application", 90 * time.Millisecond},
+		{"[OK] Permissions set", 100 * time.Millisecond},
+		{"", 50 * time.Millisecond},
+		{"[INFO] Running post-install scripts...", 180 * time.Millisecond},
+		{"[EXEC] /usr/local/bin/post_install.sh", 100 * time.Millisecond},
+		{"[INFO] Updating system registry...", 150 * time.Millisecond},
+		{"[INFO] Clearing installation cache...", 120 * time.Millisecond},
+		{"[INFO] Generating configuration files...", 140 * time.Millisecond},
+		{"[OK] Post-install complete", 100 * time.Millisecond},
+		{"", 100 * time.Millisecond},
+		{"[INFO] Starting services...", 200 * time.Millisecond},
+		{"[SERVICE] application-daemon... \033[32mStarted\033[0m", 150 * time.Millisecond},
+		{"[SERVICE] application-worker... \033[32mStarted\033[0m", 150 * time.Millisecond},
+		{"[SERVICE] application-monitor... \033[32mStarted\033[0m", 150 * time.Millisecond},
+		{"", 100 * time.Millisecond},
+		{"[INFO] Running system health check...", 180 * time.Millisecond},
+		{"[CHECK] Database connection... \033[32mOK\033[0m", 120 * time.Millisecond},
+		{"[CHECK] Network connectivity... \033[32mOK\033[0m", 120 * time.Millisecond},
+		{"[CHECK] Service status... \033[32mOK\033[0m", 120 * time.Millisecond},
+		{"[CHECK] Security policies... \033[32mOK\033[0m", 120 * time.Millisecond},
+		{"", 200 * time.Millisecond},
+		{"\033[1;32m=================================\033[0m", 100 * time.Millisecond},
+		{"\033[1;32m✓ Installation completed successfully!\033[0m", 100 * time.Millisecond},
+		{"\033[1;32m=================================\033[0m", 500 * time.Millisecond},
+	}
+
+	for _, step := range installSteps {
+		if step.message != "" {
+			fmt.Println(step.message)
+		} else {
+			fmt.Println()
+		}
+		time.Sleep(step.delay)
+	}
+}
+
 func main() {
 	rand.Seed(time.Now().UnixNano())
 
@@ -173,7 +248,8 @@ func main() {
 		runDownloadSession(session)
 	}
 
-	clearScreen()
-	fmt.Println("\033[32m✓✓✓ All download sessions completed! ✓✓✓\033[0m")
+	// Run installation scripts
+	runInstallScripts()
+
 	fmt.Print("\033[?25h") // Show cursor
 }
