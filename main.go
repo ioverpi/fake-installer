@@ -72,9 +72,7 @@ func clearScreen() {
 	fmt.Print("\033[H")    // Move cursor to home position
 }
 
-func main() {
-	rand.Seed(time.Now().UnixNano())
-
+func runDownloadSession(sessionNum int) {
 	// Clear the screen first
 	clearScreen()
 
@@ -92,16 +90,13 @@ func main() {
 		}
 	}
 
+	fmt.Printf("=== Download Session %d ===\n\n", sessionNum)
 	fmt.Println("Initializing download manager...")
 	time.Sleep(100 * time.Millisecond)
 	fmt.Println("Connecting to servers...")
 	time.Sleep(100 * time.Millisecond)
 	fmt.Printf("Starting %d downloads...\n\n", numDownloads)
 	time.Sleep(100 * time.Millisecond)
-
-	// Hide cursor
-	fmt.Print("\033[?25l")
-	defer fmt.Print("\033[?25h")
 
 	// Get terminal width
 	termWidth := getTerminalWidth()
@@ -112,6 +107,7 @@ func main() {
 
 		// Clear previous output
 		fmt.Print("\033[H")
+		fmt.Printf("=== Download Session %d ===\n\n", sessionNum)
 
 		for i, dl := range downloads {
 			if !dl.done {
@@ -157,11 +153,27 @@ func main() {
 
 		if allDone {
 			fmt.Println("\n\033[32m✓ All downloads completed successfully!\033[0m")
+			time.Sleep(1 * time.Second)
 			break
 		}
 
 		time.Sleep(20 * time.Millisecond)
 	}
+}
 
+func main() {
+	rand.Seed(time.Now().UnixNano())
+
+	// Hide cursor
+	fmt.Print("\033[?25l")
+	defer fmt.Print("\033[?25h")
+
+	// Run three download sessions
+	for session := 1; session <= 3; session++ {
+		runDownloadSession(session)
+	}
+
+	clearScreen()
+	fmt.Println("\033[32m✓✓✓ All download sessions completed! ✓✓✓\033[0m")
 	fmt.Print("\033[?25h") // Show cursor
 }
