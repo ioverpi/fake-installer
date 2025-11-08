@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"strings"
 	"time"
 
 	"golang.org/x/term"
@@ -14,7 +15,7 @@ import (
 const (
 	numStreams = 20
 	streamLen  = 30
-	speed      = 1 * time.Millisecond
+	speed      = 5 * time.Millisecond
 )
 
 var chars = []rune("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:',.<>?/`~")
@@ -56,6 +57,9 @@ func getTerminalSize() (width, height int) {
 }
 
 func streamLine(row int, width int, done chan bool) {
+	// Pre-generate random characters for this stream
+	chars := make([]rune, streamLen)
+
 	for {
 		select {
 		case <-done:
@@ -63,37 +67,56 @@ func streamLine(row int, width int, done chan bool) {
 		default:
 			// Stream characters across the row
 			for col := 0; col < width+streamLen; col++ {
-				moveCursor(row, col)
-
-				// Print a trail of characters
+				// Regenerate characters for variation
 				for i := 0; i < streamLen; i++ {
-					pos := col - i
-					if pos >= 0 && pos < width {
-						moveCursor(row, pos)
-						if i == 0 {
+					chars[i] = randomChar()
+				}
+
+				// Build the entire line in a string builder
+				var line strings.Builder
+				line.Grow(width * 20) // Pre-allocate space
+
+				for pos := 0; pos < width; pos++ {
+					offset := col - pos
+					if offset >= 0 && offset < streamLen {
+						// Character is part of the stream
+						if offset == 0 {
 							// Head of the stream - bright
-							fmt.Print("\033[1;32m" + string(randomChar()) + "\033[0m")
-						} else if i < streamLen/3 {
+							line.WriteString("\033[1;32m")
+							line.WriteRune(chars[offset])
+							line.WriteString("\033[0m")
+						} else if offset < streamLen/3 {
 							// Near head - bright green
-							fmt.Print("\033[32m" + string(randomChar()) + "\033[0m")
-						} else if i < 2*streamLen/3 {
+							line.WriteString("\033[32m")
+							line.WriteRune(chars[offset])
+							line.WriteString("\033[0m")
+						} else if offset < 2*streamLen/3 {
 							// Middle - dimmer
-							fmt.Print("\033[2;32m" + string(randomChar()) + "\033[0m")
+							line.WriteString("\033[2;32m")
+							line.WriteRune(chars[offset])
+							line.WriteString("\033[0m")
 						} else {
-							// Tail - very dim or clear
-							fmt.Print(" ")
+							// Tail - very dim
+							line.WriteString("\033[2;32m")
+							line.WriteRune(chars[offset])
+							line.WriteString("\033[0m")
 						}
+					} else {
+						// Empty space
+						line.WriteRune(' ')
 					}
 				}
+
+				// Move cursor once and print entire line
+				moveCursor(row, 1)
+				fmt.Print(line.String())
 
 				time.Sleep(speed)
 			}
 
 			// Clear the line
-			moveCursor(row, 0)
-			for i := 0; i < width; i++ {
-				fmt.Print(" ")
-			}
+			moveCursor(row, 1)
+			fmt.Print(strings.Repeat(" ", width))
 
 			// Small pause before restarting
 			time.Sleep(100 * time.Millisecond)
