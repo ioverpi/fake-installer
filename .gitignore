@@ -1,1 +1,15 @@
 .claude/
+
+# Go binaries
+fun_program
+fun_program.exe
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go test files
+*.test
+
+# Go coverage files
+*.out
