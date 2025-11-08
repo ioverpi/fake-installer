@@ -14,8 +14,8 @@ import (
 
 const (
 	numStreams = 20
-	streamLen  = 30
-	speed      = 5 * time.Millisecond
+	streamLen  = 100
+	speed      = 1 * time.Millisecond
 )
 
 var chars = []rune("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:',.<>?/`~")
@@ -134,11 +134,8 @@ func main() {
 	width, height := getTerminalSize()
 	done := make(chan bool)
 
-	// Use actual terminal height, but cap at numStreams
-	streams := numStreams
-	if height-2 < streams {
-		streams = height - 2 // Leave room for top/bottom
-	}
+	// Use the full terminal height
+	streams := height
 
 	// Catch Ctrl+C to clean up
 	go func() {
@@ -149,7 +146,7 @@ func main() {
 
 	// Start multiple streams on different rows
 	for i := 0; i < streams; i++ {
-		row := i + 2 // Start at row 2 to leave top row clear
+		row := i + 1 // Start at row 1
 		// Stagger the start times
 		time.Sleep(50 * time.Millisecond)
 		go streamLine(row, width, done)
