@@ -85,19 +85,19 @@ func main() {
 	for i := 0; i < numDownloads; i++ {
 		downloads[i] = &Download{
 			filename: fileNames[rand.Intn(len(fileNames))],
-			totalMB:  float64(rand.Intn(500) + 10),
+			totalMB:  float64(rand.Intn(200) + 50),
 			progress: 0,
-			speedMB:  float64(rand.Intn(20)+5) / 10.0,
+			speedMB:  float64(rand.Intn(50)+20),
 			done:     false,
 		}
 	}
 
 	fmt.Println("Initializing download manager...")
-	time.Sleep(500 * time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
 	fmt.Println("Connecting to servers...")
-	time.Sleep(300 * time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
 	fmt.Printf("Starting %d downloads...\n\n", numDownloads)
-	time.Sleep(200 * time.Millisecond)
+	time.Sleep(100 * time.Millisecond)
 
 	// Hide cursor
 	fmt.Print("\033[?25l")
@@ -116,14 +116,14 @@ func main() {
 		for i, dl := range downloads {
 			if !dl.done {
 				// Randomly vary the speed a bit
-				speedVariation := (rand.Float64() - 0.5) * 0.3
+				speedVariation := (rand.Float64() - 0.5) * 5.0
 				dl.speedMB = dl.speedMB + speedVariation
-				if dl.speedMB < 0.1 {
-					dl.speedMB = 0.1
+				if dl.speedMB < 10 {
+					dl.speedMB = 10
 				}
 
-				// Update progress
-				increment := dl.speedMB / dl.totalMB * 0.05
+				// Update progress (much faster increment)
+				increment := dl.speedMB / dl.totalMB * 0.3
 				dl.progress += increment
 
 				if dl.progress >= 1.0 {
@@ -160,7 +160,7 @@ func main() {
 			break
 		}
 
-		time.Sleep(50 * time.Millisecond)
+		time.Sleep(20 * time.Millisecond)
 	}
 
 	fmt.Print("\033[?25h") // Show cursor
