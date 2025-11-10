@@ -13,3 +13,7 @@ fun_program.exe
 
 # Go coverage files
 *.out
+
+# winres stuff
+winres/
+*.syso
